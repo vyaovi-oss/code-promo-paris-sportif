@@ -88,7 +88,7 @@ document.querySelectorAll(".annee").forEach(function (el) {
     var div = document.createElement("div");
     div.className = "banniere " + (classe || "");
     div.innerHTML =
-      '<a href="' + lien + '" target="_blank" rel="sponsored nofollow noopener">' +
+      '<a href="' + lien + '" data-suivi="1xbet" data-emplacement="banniere-' + l + 'x' + h + '" target="_blank" rel="sponsored nofollow noopener">' +
       '<img src="' + base + fichier + '" width="' + l + '" height="' + h + '" alt="1xBet : inscris-toi avec le code promo FAPRONO" loading="lazy"></a>';
     return div;
   }
@@ -123,3 +123,26 @@ document.querySelectorAll(".annee").forEach(function (el) {
     document.body.classList.add("avec-collante");
   }
 })();
+
+
+/* ============================================================
+   SUIVI DES CLICS (Google Analytics)
+   Événement "clic_affilie" : bookmaker + emplacement + page
+   Événement "copie_code" : quand quelqu'un copie FAPRONO
+   ============================================================ */
+document.addEventListener("click", function (e) {
+  var a = e.target.closest ? e.target.closest("a[data-lien], a[data-suivi]") : null;
+  if (a) {
+    var bk = a.getAttribute("data-lien") || a.getAttribute("data-suivi");
+    var emplacement = a.getAttribute("data-emplacement") ||
+      (a.closest(".carte") ? "carte-bookmaker" : a.closest(".whatsapp, .encadre") ? "encadre" : "bouton");
+    gtag("event", bk === "whatsapp" ? "clic_whatsapp" : "clic_affilie", {
+      bookmaker: bk,
+      emplacement: emplacement,
+      page: location.pathname
+    });
+    return;
+  }
+  var c = e.target.closest ? e.target.closest("[data-copier]") : null;
+  if (c) gtag("event", "copie_code", { code: c.getAttribute("data-copier"), page: location.pathname });
+}, true);
