@@ -3,9 +3,9 @@
    Remplace les liens 1xBet et Melbet par tes liens affiliés.
    ============================================================ */
 const LIENS = {
-  "1xbet":  "https://REMPLACE-PAR-TON-LIEN-1XBET",
-  "melbet": "https://REMPLACE-PAR-TON-LIEN-MELBET",
-  "1win":   "https://1win.com/?p=hlgs",
+  "1xbet":  "https://reffpa.com/L?tag=d_6453418m_97c_&site=6453418&ad=97",
+  "melbet": "https://refpa3665.com/L?tag=d_6453433m_59775c_&site=6453433&ad=59775",
+  "1win":   "https://lkdd.cc/543b26",
   "whatsapp": "https://whatsapp.com/channel/0029Vb8ndj9GufIrQJ6QW42e"
 };
 
