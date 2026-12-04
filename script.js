@@ -1,0 +1,51 @@
+/* ============================================================
+   RÉGLAGES — c'est le SEUL endroit à modifier pour les liens.
+   Remplace les liens 1xBet et Melbet par tes liens affiliés.
+   ============================================================ */
+const LIENS = {
+  "1xbet":  "https://REMPLACE-PAR-TON-LIEN-1XBET",
+  "melbet": "https://REMPLACE-PAR-TON-LIEN-MELBET",
+  "1win":   "https://1win.com/?p=hlgs",
+  "whatsapp": "https://whatsapp.com/channel/0029Vb8ndj9GufIrQJ6QW42e"
+};
+
+// Met les bons liens sur tous les boutons qui ont data-lien="..."
+document.querySelectorAll("[data-lien]").forEach(function (a) {
+  const cle = a.getAttribute("data-lien");
+  if (LIENS[cle]) {
+    a.href = LIENS[cle];
+    a.target = "_blank";
+    a.rel = "sponsored nofollow noopener";
+  }
+});
+
+// Bouton "Copier le code"
+function afficherMessage(texte) {
+  let t = document.querySelector(".toast");
+  if (!t) {
+    t = document.createElement("div");
+    t.className = "toast";
+    document.body.appendChild(t);
+  }
+  t.textContent = texte;
+  t.classList.add("visible");
+  setTimeout(function () { t.classList.remove("visible"); }, 2200);
+}
+
+document.querySelectorAll("[data-copier]").forEach(function (bouton) {
+  bouton.addEventListener("click", function () {
+    const code = bouton.getAttribute("data-copier");
+    if (navigator.clipboard) {
+      navigator.clipboard.writeText(code).then(function () {
+        afficherMessage("✅ Code " + code + " copié !");
+      });
+    } else {
+      afficherMessage("Ton code : " + code);
+    }
+  });
+});
+
+// Année automatique dans le pied de page
+document.querySelectorAll(".annee").forEach(function (el) {
+  el.textContent = new Date().getFullYear();
+});
