@@ -137,12 +137,12 @@ document.addEventListener("click", function (e) {
     var emplacement = a.getAttribute("data-emplacement") ||
       (a.closest(".carte") ? "carte-bookmaker" : a.closest(".whatsapp, .encadre") ? "encadre" : "bouton");
     gtag("event", bk === "whatsapp" ? "clic_whatsapp" : "clic_affilie", {
-      bookmaker: bk,
-      emplacement: emplacement,
-      page: location.pathname
+      Bookmaker: bk,
+      Emplacement: emplacement,
+      Page: location.pathname
     });
     return;
   }
   var c = e.target.closest ? e.target.closest("[data-copier]") : null;
-  if (c) gtag("event", "copie_code", { code: c.getAttribute("data-copier"), page: location.pathname });
+  if (c) gtag("event", "copie_code", { code: c.getAttribute("data-copier"), Page: location.pathname });
 }, true);
