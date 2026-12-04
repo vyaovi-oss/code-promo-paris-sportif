@@ -1,4 +1,17 @@
 /* ============================================================
+   GOOGLE (statistiques des visiteurs) — chargé sur toutes les pages
+   ============================================================ */
+window.dataLayer = window.dataLayer || [];
+function gtag(){dataLayer.push(arguments);}
+gtag('js', new Date());
+(function () {
+  var s = document.createElement("script");
+  s.async = true;
+  s.src = "https://www.googletagmanager.com/gtm.js?id=GTM-PDXKSCQW";
+  document.head.appendChild(s);
+})();
+
+/* ============================================================
    RÉGLAGES — c'est le SEUL endroit à modifier pour les liens.
    Remplace les liens 1xBet et Melbet par tes liens affiliés.
    ============================================================ */
