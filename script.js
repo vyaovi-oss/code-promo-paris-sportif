@@ -62,3 +62,64 @@ document.querySelectorAll("[data-copier]").forEach(function (bouton) {
 document.querySelectorAll(".annee").forEach(function (el) {
   el.textContent = new Date().getFullYear();
 });
+
+/* ============================================================
+   BANNIÈRES 1XBET — ajoutées automatiquement sur toutes les pages
+   Images dans le dossier /images, lien = ton lien affilié 1xBet
+   ============================================================ */
+(function () {
+  var base = "/images/";
+  var lien = LIENS["1xbet"];
+
+  var css = document.createElement("style");
+  css.textContent =
+    ".banniere{display:flex;justify-content:center;margin:22px auto}" +
+    ".banniere a{display:block;line-height:0}" +
+    ".banniere img{max-width:100%;height:auto;border-radius:6px}" +
+    ".ban-pc{display:none}" +
+    "@media(min-width:760px){.ban-pc{display:flex}.ban-mobile{display:none}}" +
+    ".ban-collante{position:fixed;left:0;right:0;bottom:0;z-index:40;background:#101513;padding:6px 0;display:flex;justify-content:center;box-shadow:0 -4px 12px rgba(0,0,0,.25)}" +
+    ".ban-collante .fermer{position:absolute;right:6px;top:-26px;background:#101513;color:#fff;border:0;border-radius:6px 6px 0 0;padding:4px 10px;font-size:14px;cursor:pointer}" +
+    "@media(min-width:760px){.ban-collante{display:none}}" +
+    "body.avec-collante{padding-bottom:64px}";
+  document.head.appendChild(css);
+
+  function banniere(fichier, l, h, classe) {
+    var div = document.createElement("div");
+    div.className = "banniere " + (classe || "");
+    div.innerHTML =
+      '<a href="' + lien + '" target="_blank" rel="sponsored nofollow noopener">' +
+      '<img src="' + base + fichier + '" width="' + l + '" height="' + h + '" alt="1xBet : inscris-toi avec le code promo FAPRONO" loading="lazy"></a>';
+    return div;
+  }
+
+  var article = document.querySelector(".article");
+  if (article) {
+    // En haut de l'article : grande bannière sur ordinateur
+    var h1 = article.querySelector("h1");
+    if (h1) h1.parentNode.insertBefore(banniere("1xbet-728x90.gif", 728, 90, "ban-pc"), h1);
+    // Au milieu de l'article : carré 300x250 (téléphone et ordinateur), avant le 3e titre
+    var titres = article.querySelectorAll("h2");
+    var cible = titres[2] || titres[1] || titres[0];
+    if (cible) cible.parentNode.insertBefore(banniere("1xbet-300x250.gif", 300, 250), cible);
+  } else {
+    // Page d'accueil : sous le bandeau principal
+    var hero = document.querySelector(".hero");
+    if (hero) {
+      hero.parentNode.insertBefore(banniere("1xbet-300x250.gif", 300, 250, "ban-mobile"), hero.nextSibling);
+      hero.parentNode.insertBefore(banniere("1xbet-728x90.gif", 728, 90, "ban-pc"), hero.nextSibling);
+    }
+  }
+
+  // Petite bannière collée en bas de l'écran sur téléphone (avec bouton fermer)
+  if (window.innerWidth < 760) {
+    var bas = banniere("1xbet-300x50.gif", 300, 50, "");
+    bas.className = "ban-collante";
+    var x = document.createElement("button");
+    x.className = "fermer"; x.textContent = "✕"; x.setAttribute("aria-label", "Fermer la bannière");
+    x.addEventListener("click", function () { bas.remove(); document.body.classList.remove("avec-collante"); });
+    bas.appendChild(x);
+    document.body.appendChild(bas);
+    document.body.classList.add("avec-collante");
+  }
+})();
