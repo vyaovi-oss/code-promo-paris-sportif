@@ -97,7 +97,7 @@ document.querySelectorAll(".annee").forEach(function (el) {
   if (article) {
     // En haut de l'article : grande bannière sur ordinateur
     var h1 = article.querySelector("h1");
-    if (h1) h1.parentNode.insertBefore(banniere("1xbet-728x90.gif", 728, 90, "ban-pc"), h1);
+    if (h1) h1.parentNode.insertBefore(banniere("1xbet-750x100.gif", 750, 100, "ban-pc"), h1);
     // Au milieu de l'article : carré 300x250 (téléphone et ordinateur), avant le 3e titre
     var titres = article.querySelectorAll("h2");
     var cible = titres[2] || titres[1] || titres[0];
@@ -107,7 +107,7 @@ document.querySelectorAll(".annee").forEach(function (el) {
     var hero = document.querySelector(".hero");
     if (hero) {
       hero.parentNode.insertBefore(banniere("1xbet-300x250.gif", 300, 250, "ban-mobile"), hero.nextSibling);
-      hero.parentNode.insertBefore(banniere("1xbet-728x90.gif", 728, 90, "ban-pc"), hero.nextSibling);
+      hero.parentNode.insertBefore(banniere("1xbet-750x100.gif", 750, 100, "ban-pc"), hero.nextSibling);
     }
   }
 
