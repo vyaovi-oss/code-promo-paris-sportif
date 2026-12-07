@@ -64,12 +64,28 @@ document.querySelectorAll(".annee").forEach(function (el) {
 });
 
 /* ============================================================
-   BANNIÈRES 1XBET — ajoutées automatiquement sur toutes les pages
-   Images dans le dossier /images, lien = ton lien affilié 1xBet
+   BANNIÈRES — rotation automatique sur toutes les pages
+   Pour ajouter une bannière : mets l'image dans /images
+   et ajoute une ligne dans la bonne liste ci-dessous.
    ============================================================ */
+var BANNIERES = {
+  // Larges (ordinateur en haut, et fin d'article partout)
+  large: [
+    { img: "1xbet-750x100.gif",   l: 750, h: 100, bk: "1xbet", nom: "1xbet-100e-a" },
+    { img: "1xbet-750x100-b.gif", l: 750, h: 100, bk: "1xbet", nom: "1xbet-100e-b" }
+  ],
+  // Carrés 300x250 (milieu des articles, accueil mobile)
+  carre: [
+    { img: "1xbet-300x250.gif", l: 300, h: 250, bk: "1xbet", nom: "1xbet-inscription" }
+  ],
+  // Petites 300x50 (collée en bas sur mobile)
+  petite: [
+    { img: "1xbet-300x50.gif", l: 300, h: 50, bk: "1xbet", nom: "1xbet-cotes" }
+  ]
+};
+
 (function () {
   var base = "/images/";
-  var lien = LIENS["1xbet"];
 
   var css = document.createElement("style");
   css.textContent =
@@ -84,36 +100,63 @@ document.querySelectorAll(".annee").forEach(function (el) {
     "body.avec-collante{padding-bottom:64px}";
   document.head.appendChild(css);
 
-  function banniere(fichier, l, h, classe) {
+  // Mélange une liste pour que chaque emplacement montre une bannière différente
+  function melange(liste) {
+    var copie = liste.slice();
+    for (var i = copie.length - 1; i > 0; i--) {
+      var j = Math.floor(Math.random() * (i + 1));
+      var t = copie[i]; copie[i] = copie[j]; copie[j] = t;
+    }
+    return copie;
+  }
+  var tirage = { large: melange(BANNIERES.large), carre: melange(BANNIERES.carre), petite: melange(BANNIERES.petite) };
+  var compteur = { large: 0, carre: 0, petite: 0 };
+  function suivante(type) {
+    var liste = tirage[type];
+    var b = liste[compteur[type] % liste.length];
+    compteur[type]++;
+    return b;
+  }
+
+  function banniere(type, position, classe) {
+    var b = suivante(type);
+    var lien = LIENS[b.bk] || LIENS["1xbet"];
     var div = document.createElement("div");
     div.className = "banniere " + (classe || "");
     div.innerHTML =
-      '<a href="' + lien + '" data-suivi="1xbet" data-emplacement="banniere-' + l + 'x' + h + '" target="_blank" rel="sponsored nofollow noopener">' +
-      '<img src="' + base + fichier + '" width="' + l + '" height="' + h + '" alt="1xBet : inscris-toi avec le code promo FAPRONO" loading="lazy"></a>';
+      '<a href="' + lien + '" data-suivi="' + b.bk + '" data-emplacement="' + position + ' | ' + b.nom + '" target="_blank" rel="sponsored nofollow noopener">' +
+      '<img src="' + base + b.img + '" width="' + b.l + '" height="' + b.h + '" alt="' + b.bk + ' : inscris-toi avec le code promo FAPRONO" loading="lazy"></a>';
     return div;
   }
 
   var article = document.querySelector(".article");
   if (article) {
-    // En haut de l'article : grande bannière sur ordinateur
+    // 1. Haut de l'article : bannière large (ordinateur)
     var h1 = article.querySelector("h1");
-    if (h1) h1.parentNode.insertBefore(banniere("1xbet-750x100.gif", 750, 100, "ban-pc"), h1);
-    // Au milieu de l'article : carré 300x250 (téléphone et ordinateur), avant le 3e titre
+    if (h1) h1.parentNode.insertBefore(banniere("large", "haut", "ban-pc"), h1);
+    // 2. Milieu de l'article : carré 300x250
     var titres = article.querySelectorAll("h2");
-    var cible = titres[2] || titres[1] || titres[0];
-    if (cible) cible.parentNode.insertBefore(banniere("1xbet-300x250.gif", 300, 250), cible);
+    var milieu = titres[2] || titres[1] || titres[0];
+    if (milieu) milieu.parentNode.insertBefore(banniere("carre", "milieu"), milieu);
+    // 3. Fin de l'article (avant la FAQ) : bannière large, sur téléphone et ordinateur
+    var fin = null;
+    for (var k = 0; k < titres.length; k++) {
+      if (/Questions fréquentes/i.test(titres[k].textContent)) { fin = titres[k]; break; }
+    }
+    if (fin) fin.parentNode.insertBefore(banniere("large", "fin"), fin);
+    else article.appendChild(banniere("large", "fin"));
   } else {
     // Page d'accueil : sous le bandeau principal
     var hero = document.querySelector(".hero");
     if (hero) {
-      hero.parentNode.insertBefore(banniere("1xbet-300x250.gif", 300, 250, "ban-mobile"), hero.nextSibling);
-      hero.parentNode.insertBefore(banniere("1xbet-750x100.gif", 750, 100, "ban-pc"), hero.nextSibling);
+      hero.parentNode.insertBefore(banniere("carre", "accueil", "ban-mobile"), hero.nextSibling);
+      hero.parentNode.insertBefore(banniere("large", "accueil", "ban-pc"), hero.nextSibling);
     }
   }
 
   // Petite bannière collée en bas de l'écran sur téléphone (avec bouton fermer)
   if (window.innerWidth < 760) {
-    var bas = banniere("1xbet-300x50.gif", 300, 50, "");
+    var bas = banniere("petite", "collante", "");
     bas.className = "ban-collante";
     var x = document.createElement("button");
     x.className = "fermer"; x.textContent = "✕"; x.setAttribute("aria-label", "Fermer la bannière");
