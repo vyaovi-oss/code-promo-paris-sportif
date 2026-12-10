@@ -69,20 +69,41 @@ document.querySelectorAll(".annee").forEach(function (el) {
    et ajoute une ligne dans la bonne liste ci-dessous.
    ============================================================ */
 var BANNIERES = {
-  // Larges (ordinateur en haut, et fin d'article partout)
-  large: [
-    { img: "1xbet-750x100.gif",   l: 750, h: 100, bk: "1xbet", nom: "1xbet-100e-a" },
-    { img: "1xbet-750x100-b.gif", l: 750, h: 100, bk: "1xbet", nom: "1xbet-100e-b" }
-  ],
-  // Carrés 300x250 (milieu des articles, accueil mobile)
-  carre: [
-    { img: "1xbet-300x250.gif", l: 300, h: 250, bk: "1xbet", nom: "1xbet-inscription" }
-  ],
-  // Petites 300x50 (collée en bas sur mobile)
-  petite: [
-    { img: "1xbet-300x50.gif", l: 300, h: 50, bk: "1xbet", nom: "1xbet-cotes" }
-  ]
+  // ---------- 1XBET (pages 1xBet + pages générales) ----------
+  "1xbet": {
+    large: [
+      { img: "1xbet-750x100.gif",   l: 750, h: 100, nom: "1xbet-100e-a" },
+      { img: "1xbet-750x100-b.gif", l: 750, h: 100, nom: "1xbet-100e-b" }
+    ],
+    carre: [
+      { img: "1xbet-300x250.gif", l: 300, h: 250, nom: "1xbet-inscription" }
+    ],
+    petite: [
+      { img: "1xbet-300x50.gif", l: 300, h: 50, nom: "1xbet-cotes" }
+    ]
+  },
+  // ---------- MELBET (uniquement sur les pages Melbet) ----------
+  "melbet": {
+    large: [
+      { img: "melbet-728x90.jpg", l: 728, h: 90, nom: "melbet-bonus-large" }
+    ],
+    carre: [
+      { img: "melbet-300x250.jpg", l: 300, h: 250, nom: "melbet-bonus-carre" }
+    ],
+    petite: [
+      // Ajouter ici une petite bannière Melbet en français (320x50 ou 300x50)
+    ]
+  }
 };
+
+// Quel bookmaker pour cette page ?
+// Page Melbet = adresse contient "melbet" (mais pas "1xbet", pour le comparatif) → Melbet
+// Toutes les autres pages → 1xBet
+var BK_PAGE = (function () {
+  var p = location.pathname.toLowerCase();
+  if (p.indexOf("melbet") !== -1 && p.indexOf("1xbet") === -1) return "melbet";
+  return "1xbet";
+})();
 
 (function () {
   var base = "/images/";
@@ -109,7 +130,8 @@ var BANNIERES = {
     }
     return copie;
   }
-  var tirage = { large: melange(BANNIERES.large), carre: melange(BANNIERES.carre), petite: melange(BANNIERES.petite) };
+  var pool = BANNIERES[BK_PAGE];
+  var tirage = { large: melange(pool.large || []), carre: melange(pool.carre || []), petite: melange(pool.petite || []) };
   var compteur = { large: 0, carre: 0, petite: 0 };
   function suivante(type) {
     var liste = tirage[type];
@@ -120,12 +142,13 @@ var BANNIERES = {
 
   function banniere(type, position, classe) {
     var b = suivante(type);
-    var lien = LIENS[b.bk] || LIENS["1xbet"];
+    if (!b) return document.createComment("pas de bannière " + type);
+    var lien = LIENS[BK_PAGE] || LIENS["1xbet"];
     var div = document.createElement("div");
     div.className = "banniere " + (classe || "");
     div.innerHTML =
-      '<a href="' + lien + '" data-suivi="' + b.bk + '" data-emplacement="' + position + ' | ' + b.nom + '" target="_blank" rel="sponsored nofollow noopener">' +
-      '<img src="' + base + b.img + '" width="' + b.l + '" height="' + b.h + '" alt="' + b.bk + ' : inscris-toi avec le code promo FAPRONO" loading="lazy"></a>';
+      '<a href="' + lien + '" data-suivi="' + BK_PAGE + '" data-emplacement="' + position + ' | ' + b.nom + '" target="_blank" rel="sponsored nofollow noopener">' +
+      '<img src="' + base + b.img + '" width="' + b.l + '" height="' + b.h + '" alt="' + BK_PAGE + ' : inscris-toi avec le code promo FAPRONO" loading="lazy"></a>';
     return div;
   }
 
@@ -155,7 +178,7 @@ var BANNIERES = {
   }
 
   // Petite bannière collée en bas de l'écran sur téléphone (avec bouton fermer)
-  if (window.innerWidth < 760) {
+  if (window.innerWidth < 760 && tirage.petite.length) {
     var bas = banniere("petite", "collante", "");
     bas.className = "ban-collante";
     var x = document.createElement("button");
