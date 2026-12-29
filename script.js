@@ -1,223 +1,159 @@
-/* ============================================================
-   GOOGLE (statistiques des visiteurs) — chargé sur toutes les pages
-   ============================================================ */
-window.dataLayer = window.dataLayer || [];
-function gtag(){dataLayer.push(arguments);}
-gtag('js', new Date());
+/* =========================================================
+   can2027.info — script commun à toutes les pages
+   Gère : Google Analytics (via GTM), liens affiliés,
+   bannières 1xBet, copie du code promo, WhatsApp,
+   suivi des clics et compte à rebours.
+   👉 Pour changer un lien ou le code : modifie CONFIG ci-dessous.
+   ========================================================= */
 (function () {
-  var s = document.createElement("script");
-  s.async = true;
-  s.src = "https://www.googletagmanager.com/gtm.js?id=GTM-PDXKSCQW";
-  document.head.appendChild(s);
-})();
+  var CONFIG = {
+    gtm: 'GTM-PDXKSCQW',
+    code: 'FAPRONO',
+    whatsapp: 'https://whatsapp.com/channel/0029Vb8ndj9GufIrQJ6QW42e',
+    bookmakers: {
+      '1xbet':  { nom: '1xBet',  url: 'https://reffpa.com/L?tag=d_6474886m_97c_&site=6474886&ad=97', bonus: "jusqu'à 130 000 FCFA" },
+      'melbet': { nom: 'Melbet', url: 'https://refpa3665.com/L?tag=d_6453433m_59775c_&site=6453433&ad=59775', bonus: "jusqu'à 130 000 FCFA" },
+      '1win':   { nom: '1Win',   url: 'https://lkdd.cc/543b26', bonus: "jusqu'à 100 $" }
+    },
+    // Coup d'envoi : 19 juin 2027 (heure d'Afrique de l'Est, UTC+3)
+    coupEnvoi: '2027-06-19T19:00:00+03:00'
+  };
 
-/* ============================================================
-   RÉGLAGES — c'est le SEUL endroit à modifier pour les liens.
-   ============================================================ */
-const LIENS = {
-  "1xbet":  "https://reffpa.com/L?tag=d_6453418m_97c_&site=6453418&ad=97",
-  "melbet": "https://refpa3665.com/L?tag=d_6453433m_59775c_&site=6453433&ad=59775",
-  "1win":   "https://lkdd.cc/543b26",
-  "whatsapp": "https://whatsapp.com/channel/0029Vb8ndj9GufIrQJ6QW42e"
-};
+  /* ---------- 1. Google Tag Manager / Analytics ---------- */
+  window.dataLayer = window.dataLayer || [];
+  window.dataLayer.push({ 'gtm.start': new Date().getTime(), event: 'gtm.js' });
+  var g = document.createElement('script');
+  g.async = true;
+  g.src = 'https://www.googletagmanager.com/gtm.js?id=' + CONFIG.gtm;
+  document.head.appendChild(g);
 
-// Met les bons liens sur tous les boutons qui ont data-lien="..."
-document.querySelectorAll("[data-lien]").forEach(function (a) {
-  const cle = a.getAttribute("data-lien");
-  if (LIENS[cle]) {
-    a.href = LIENS[cle];
-    a.target = "_blank";
-    a.rel = "sponsored nofollow noopener";
-  }
-});
+  var PAGE = document.body.getAttribute('data-page') || location.pathname;
 
-// Bouton "Copier le code"
-function afficherMessage(texte) {
-  let t = document.querySelector(".toast");
-  if (!t) {
-    t = document.createElement("div");
-    t.className = "toast";
-    document.body.appendChild(t);
-  }
-  t.textContent = texte;
-  t.classList.add("visible");
-  setTimeout(function () { t.classList.remove("visible"); }, 2200);
-}
-
-document.querySelectorAll("[data-copier]").forEach(function (bouton) {
-  bouton.addEventListener("click", function () {
-    const code = bouton.getAttribute("data-copier");
-    if (navigator.clipboard) {
-      navigator.clipboard.writeText(code).then(function () {
-        afficherMessage("✅ Code " + code + " copié !");
-      });
-    } else {
-      afficherMessage("Ton code : " + code);
-    }
-  });
-});
-
-// Année automatique dans le pied de page
-document.querySelectorAll(".annee").forEach(function (el) {
-  el.textContent = new Date().getFullYear();
-});
-
-/* ============================================================
-   BANNIÈRES — rotation automatique sur toutes les pages
-   ============================================================ */
-var BANNIERES = {
-  "1xbet": {
-    large: [
-      { img: "1xbet-750x100.gif",   l: 750, h: 100, nom: "1xbet-100e-a" },
-      { img: "1xbet-750x100-b.gif", l: 750, h: 100, nom: "1xbet-100e-b" }
-    ],
-    carre: [
-      { img: "1xbet-300x250.gif", l: 300, h: 250, nom: "1xbet-inscription" }
-    ],
-    petite: [
-      { img: "1xbet-300x50.gif", l: 300, h: 50, nom: "1xbet-cotes" }
-    ]
-  },
-  "melbet": {
-    large: [
-      { img: "melbet-728x90.jpg", l: 728, h: 90, nom: "melbet-bonus-large" }
-    ],
-    carre: [
-      { img: "melbet-300x250.jpg", l: 300, h: 250, nom: "melbet-bonus-carre" }
-    ],
-    petite: []
-  }
-};
-
-var BK_PAGE = (function () {
-  var p = location.pathname.toLowerCase();
-  if (p.indexOf("melbet") !== -1 && p.indexOf("1xbet") === -1) return "melbet";
-  return "1xbet";
-})();
-
-(function () {
-  var base = "/images/";
-  var css = document.createElement("style");
-  css.textContent =
-    ".banniere{display:flex;justify-content:center;margin:22px auto}" +
-    ".banniere a{display:block;line-height:0}" +
-    ".banniere img{max-width:100%;height:auto;border-radius:6px}" +
-    ".ban-pc{display:none}" +
-    "@media(min-width:760px){.ban-pc{display:flex}.ban-mobile{display:none}}" +
-    ".ban-collante{position:fixed;left:0;right:0;bottom:0;z-index:40;background:#101513;padding:6px 0;display:flex;justify-content:center;box-shadow:0 -4px 12px rgba(0,0,0,.25)}" +
-    ".ban-collante .fermer{position:absolute;right:6px;top:-26px;background:#101513;color:#fff;border:0;border-radius:6px 6px 0 0;padding:4px 10px;font-size:14px;cursor:pointer}" +
-    "@media(min-width:760px){.ban-collante{display:none}}" +
-    "body.avec-collante{padding-bottom:64px}";
-  document.head.appendChild(css);
-
-  function melange(liste) {
-    var copie = liste.slice();
-    for (var i = copie.length - 1; i > 0; i--) {
-      var j = Math.floor(Math.random() * (i + 1));
-      var t = copie[i]; copie[i] = copie[j]; copie[j] = t;
-    }
-    return copie;
-  }
-  var pool = BANNIERES[BK_PAGE];
-  var tirage = { large: melange(pool.large || []), carre: melange(pool.carre || []), petite: melange(pool.petite || []) };
-  var compteur = { large: 0, carre: 0, petite: 0 };
-  function suivante(type) {
-    var liste = tirage[type];
-    var b = liste[compteur[type] % liste.length];
-    compteur[type]++;
-    return b;
-  }
-
-  function banniere(type, position, classe) {
-    var b = suivante(type);
-    if (!b) return document.createComment("pas de bannière " + type);
-    var lien = LIENS[BK_PAGE] || LIENS["1xbet"];
-    var div = document.createElement("div");
-    div.className = "banniere " + (classe || "");
-    div.innerHTML =
-      '<a href="' + lien + '" data-suivi="' + BK_PAGE + '" data-emplacement="' + position + ' | ' + b.nom + '" target="_blank" rel="sponsored nofollow noopener">' +
-      '<img src="' + base + b.img + '" width="' + b.l + '" height="' + b.h + '" alt="' + BK_PAGE + ' : inscris-toi avec le code promo FAPRONO" loading="lazy"></a>';
-    return div;
-  }
-
-  var article = document.querySelector(".article");
-  if (article) {
-    var h1 = article.querySelector("h1");
-    if (h1) h1.parentNode.insertBefore(banniere("large", "haut", "ban-pc"), h1);
-    var titres = article.querySelectorAll("h2");
-    var milieu = titres[2] || titres[1] || titres[0];
-    if (milieu) milieu.parentNode.insertBefore(banniere("carre", "milieu"), milieu);
-    var fin = null;
-    for (var k = 0; k < titres.length; k++) {
-      if (/Questions fréquentes/i.test(titres[k].textContent)) { fin = titres[k]; break; }
-    }
-    if (fin) fin.parentNode.insertBefore(banniere("large", "fin"), fin);
-    else article.appendChild(banniere("large", "fin"));
-  } else {
-    var hero = document.querySelector(".hero");
-    if (hero) {
-      hero.parentNode.insertBefore(banniere("carre", "accueil", "ban-mobile"), hero.nextSibling);
-      hero.parentNode.insertBefore(banniere("large", "accueil", "ban-pc"), hero.nextSibling);
-    }
-  }
-
-  if (window.innerWidth < 760 && tirage.petite.length) {
-    var bas = banniere("petite", "collante", "");
-    bas.className = "ban-collante";
-    var x = document.createElement("button");
-    x.className = "fermer"; x.textContent = "✕"; x.setAttribute("aria-label", "Fermer la bannière");
-    x.addEventListener("click", function () { bas.remove(); document.body.classList.remove("avec-collante"); });
-    bas.appendChild(x);
-    document.body.appendChild(bas);
-    document.body.classList.add("avec-collante");
-  }
-})();
-
-/* ============================================================
-   SUIVI DES CLICS (Google Analytics)
-   ============================================================ */
-document.addEventListener("click", function (e) {
-  var a = e.target.closest ? e.target.closest("a[data-lien], a[data-suivi]") : null;
-  if (a) {
-    var bk = a.getAttribute("data-lien") || a.getAttribute("data-suivi");
-    var emplacement = a.getAttribute("data-emplacement") ||
-      (a.closest(".carte") ? "carte-bookmaker" : a.closest(".whatsapp, .encadre") ? "encadre" : "bouton");
-    gtag("event", bk === "whatsapp" ? "clic_whatsapp" : "clic_affilie", {
-      Bookmaker: bk,
-      Emplacement: emplacement,
-      Page: location.pathname
+  function suivre(evenement, bookmaker, emplacement) {
+    window.dataLayer.push({
+      event: evenement,
+      Bookmaker: bookmaker || '',
+      Emplacement: emplacement || '',
+      Page: PAGE
     });
-    return;
   }
-  var c = e.target.closest ? e.target.closest("[data-copier]") : null;
-  if (c) gtag("event", "copie_code", { code: c.getAttribute("data-copier"), Page: location.pathname });
-}, true);
 
-/* ============================================================
-   BOUTON WHATSAPP FLOTTANT (chaîne) — sur toutes les pages
-   ============================================================ */
-(function () {
-  var css = document.createElement("style");
-  css.textContent =
-    ".wa-flottant{position:fixed;right:16px;bottom:18px;z-index:45;display:flex;align-items:center;gap:8px;" +
-    "background:#25D366;color:#fff;text-decoration:none;font-weight:700;font-size:15px;padding:12px 16px;" +
-    "border-radius:40px;box-shadow:0 6px 18px rgba(0,0,0,.25)}" +
-    ".wa-flottant svg{width:24px;height:24px;flex:none}" +
-    ".wa-flottant:hover{filter:brightness(.95)}" +
-    "body.avec-collante .wa-flottant{bottom:100px}" +
-    "@media(max-width:420px){.wa-flottant span{display:none}.wa-flottant{padding:13px}}";
-  document.head.appendChild(css);
+  /* ---------- 2. Liens affiliés : <a data-bk="1xbet" data-pos="hero"> ---------- */
+  function preparerLien(a) {
+    var bk = CONFIG.bookmakers[a.getAttribute('data-bk')];
+    if (!bk || a.getAttribute('data-ok')) return;
+    a.setAttribute('data-ok', '1');
+    a.href = bk.url;
+    a.target = '_blank';
+    a.rel = 'sponsored nofollow noopener';
+    a.addEventListener('click', function () {
+      suivre('clic_affilie', bk.nom, a.getAttribute('data-pos') || 'inconnu');
+    });
+  }
 
-  var a = document.createElement("a");
-  a.className = "wa-flottant";
-  a.href = LIENS.whatsapp;
-  a.target = "_blank";
-  a.rel = "noopener";
-  a.setAttribute("data-lien", "whatsapp");
-  a.setAttribute("data-emplacement", "bouton-flottant");
-  a.setAttribute("aria-label", "Rejoindre la chaîne WhatsApp : pronos gratuits");
-  a.innerHTML =
-    '<svg viewBox="0 0 32 32" aria-hidden="true"><path fill="#fff" d="M16 3C8.8 3 3 8.7 3 15.8c0 2.5.7 4.9 2 7L3 29l6.4-2c2 1.1 4.3 1.7 6.6 1.7 7.2 0 13-5.7 13-12.8C29 8.7 23.2 3 16 3zm0 23.4c-2.1 0-4.1-.6-5.9-1.6l-.4-.3-3.8 1.2 1.2-3.7-.3-.4c-1.2-1.8-1.8-3.8-1.8-5.9C5 9.9 10 5 16 5s11 4.9 11 10.8-5 10.6-11 10.6zm6-7.9c-.3-.2-1.9-1-2.2-1.1-.3-.1-.5-.2-.7.2-.2.3-.8 1-1 1.2-.2.2-.4.2-.7.1-.3-.2-1.4-.5-2.6-1.6-1-.9-1.6-1.9-1.8-2.2-.2-.3 0-.5.1-.7l.5-.6c.2-.2.2-.4.3-.6.1-.2 0-.4 0-.6l-1-2.4c-.3-.6-.5-.5-.7-.5h-.6c-.2 0-.6.1-.9.4-.3.3-1.2 1.1-1.2 2.7s1.2 3.1 1.4 3.3c.2.2 2.4 3.6 5.7 5 .8.3 1.4.5 1.9.7.8.2 1.5.2 2.1.1.6-.1 1.9-.8 2.2-1.5.3-.7.3-1.4.2-1.5-.1-.2-.3-.3-.7-.4z"/></svg>' +
-    "<span>Pronos gratuits</span>";
-  document.body.appendChild(a);
+  /* ---------- 3. Bannières 1xBet : <div data-banner="728x90" data-pos="haut"> ---------- */
+  // Images officielles 1xBet (fichiers à la racine du site)
+  var IMAGES = {
+    '728x90':  { src: '1xbet-750x100.gif', w: 750, h: 100 },
+    '300x250': { src: '1xbet-300x250.gif', w: 300, h: 250 },
+    '300x50':  { src: '1xbet-300x50.gif',  w: 300, h: 50 }
+  };
+  function banniere(format, pos) {
+    var img = IMAGES[format] || IMAGES['300x250'];
+    var a = document.createElement('a');
+    a.className = 'ban-img';
+    a.setAttribute('data-bk', '1xbet');
+    a.setAttribute('data-pos', 'banniere-' + format + '-' + pos);
+    a.innerHTML = '<img src="' + img.src + '" width="' + img.w + '" height="' + img.h +
+      '" alt="Bonus 1xBet avec le code ' + CONFIG.code + '" loading="lazy">';
+    preparerLien(a);
+    return a;
+  }
+
+  document.querySelectorAll('[data-banner]').forEach(function (box) {
+    box.appendChild(banniere(box.getAttribute('data-banner'), box.getAttribute('data-pos') || 'page'));
+  });
+
+  // Barre « bonus » collée en bas sur mobile
+  var collee = document.createElement('div');
+  collee.className = 'sticky-ad bonus-bar';
+  collee.innerHTML = '<span class="bb-txt">🎁 <b>130 000 FCFA</b> de bonus<br><small>avec le code <strong>' + CONFIG.code + '</strong></small></span>' +
+    '<a class="bb-btn" data-bk="1xbet" data-pos="barre-mobile">J\'en profite</a>';
+  var x = document.createElement('button');
+  x.className = 'x'; x.type = 'button'; x.textContent = '×';
+  x.setAttribute('aria-label', 'Fermer');
+  x.addEventListener('click', function () { collee.remove(); document.body.style.paddingBottom = '0'; });
+  collee.appendChild(x);
+  document.body.appendChild(collee);
+
+  // Encart bonus inséré après le résumé « En bref » de chaque article
+  // Placé avant le 2e sous-titre de l'article (donc après la 1re partie, visible tôt)
+  var h2s = document.querySelectorAll('.content h2');
+  var resume = h2s.length > 1 ? h2s[1].previousElementSibling : document.querySelector('.content .note');
+  if (resume && document.querySelector('.phero')) {
+    var enc = document.createElement('div');
+    enc.className = 'encart-bonus';
+    enc.innerHTML = '<div><strong>🎁 Avant la CAN : jusqu\'à 130 000 FCFA de bonus</strong><br>' +
+      '<span>Inscris-toi avec le code <b>' + CONFIG.code + '</b> sur 1xBet, Melbet ou 1Win. 18+</span></div>' +
+      '<div class="eb-btns"><button type="button" class="btn btn-red" data-copy="encart-article">Copier le code</button>' +
+      '<a class="btn btn-gold" data-bk="1xbet" data-pos="encart-article">Profiter du bonus</a></div>';
+    resume.parentNode.insertBefore(enc, resume.nextSibling);
+  }
+
+  document.querySelectorAll('a[data-bk]').forEach(function (a) {
+    preparerLien(a);
+  });
+
+  /* ---------- 4. Copier le code promo : <button data-copy="hero"> ---------- */
+  var toast = document.createElement('div');
+  toast.className = 'toast'; toast.setAttribute('role', 'status');
+  document.body.appendChild(toast);
+  var minuteur;
+  function message(t, avecLien) {
+    toast.innerHTML = '';
+    var span = document.createElement('span'); span.textContent = t; toast.appendChild(span);
+    if (avecLien) {
+      var a = document.createElement('a');
+      a.className = 'toast-btn'; a.textContent = 'S\'inscrire sur 1xBet →';
+      a.setAttribute('data-bk', '1xbet'); a.setAttribute('data-pos', 'apres-copie');
+      preparerLien(a); toast.appendChild(a);
+    }
+    toast.classList.add('on');
+    clearTimeout(minuteur);
+    minuteur = setTimeout(function () { toast.classList.remove('on'); }, avecLien ? 6000 : 2200);
+  }
+  document.querySelectorAll('[data-copy]').forEach(function (b) {
+    b.addEventListener('click', function () {
+      var ok = function () { message('Code ' + CONFIG.code + ' copié ✓', true); };
+      try {
+        navigator.clipboard.writeText(CONFIG.code).then(ok, function () { message('Code : ' + CONFIG.code, true); });
+      } catch (e) { message('Code : ' + CONFIG.code, true); }
+      suivre('copie_code', 'Tous', b.getAttribute('data-copy'));
+    });
+  });
+
+  /* ---------- 5. WhatsApp : <a data-wa="footer"> ---------- */
+  document.querySelectorAll('[data-wa]').forEach(function (a) {
+    a.href = CONFIG.whatsapp; a.target = '_blank'; a.rel = 'noopener';
+    a.addEventListener('click', function () { suivre('clic_whatsapp', 'WhatsApp', a.getAttribute('data-wa')); });
+  });
+
+  /* ---------- 6. Compte à rebours : éléments #cd-j #cd-h #cd-m #cd-s ---------- */
+  var cj = document.getElementById('cd-j');
+  if (cj) {
+    var fin = new Date(CONFIG.coupEnvoi).getTime();
+    var ch = document.getElementById('cd-h'), cm = document.getElementById('cd-m'), cs = document.getElementById('cd-s');
+    var pad = function (n) { return (n < 10 ? '0' : '') + n; };
+    var tic = function () {
+      var r = Math.max(0, fin - Date.now());
+      cj.textContent = Math.floor(r / 864e5);
+      ch.textContent = pad(Math.floor(r / 36e5) % 24);
+      cm.textContent = pad(Math.floor(r / 6e4) % 60);
+      cs.textContent = pad(Math.floor(r / 1e3) % 60);
+    };
+    tic(); setInterval(tic, 1000);
+  }
+
+  /* ---------- 7. Année du pied de page ---------- */
+  document.querySelectorAll('[data-year]').forEach(function (el) { el.textContent = new Date().getFullYear(); });
 })();

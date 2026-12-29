@@ -1,4 +1,4 @@
 User-agent: *
 Allow: /
 
-Sitemap: https://code-promo-paris-sportif.coupons/sitemap.xml
+Sitemap: https://can2027.info/sitemap.xml
